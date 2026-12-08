@@ -1,6 +1,7 @@
 ALIAS = "alias"
 USERNAME = "username"
 PASSWORD = "password"
+ENTRA_AUTH = "entra_auth"
 PLATFORM = "platform"
 CONNECTION_STRING = "connection_string"
 DEFAULT_USERNAME_TOKEN = "DEFAULT_USERNAME"

@@ -284,10 +284,11 @@ def save_connection_PostgreSQL(
     host: str,
     database: str,
     username: str,
-    password: str,
+    password: str | None = None,
     port: str | int = 5432,
     default: bool = False,
     autosave: bool = False,
+    entra: bool = False,
 ) -> None:
     """
     Save a PostgreSQL database connection string under a callable alias and username.
@@ -300,13 +301,25 @@ def save_connection_PostgreSQL(
         host (str):                 Database host server
         database (str):             Database name
         username (str):             Username
-        password (str):             Password
+        password (str, optional):   Password. Required unless `entra=True`.
         port (str | int, optional): Port. Defaults to 5432.
         default (bool, optional):   If True, saves username as default for database alias. Defaults to False.
+        entra (bool, optional):     If True, use Microsoft Entra authentication.
+                                    Requires a username and no password.
     """
 
+    if entra and not username:
+        raise ValueError("A PostgreSQL username is required for Entra authentication")
+    if entra and password is not None:
+        raise ValueError("Do not provide a password when using Entra authentication")
+    if not entra and password is None:
+        raise ValueError(
+            "A password is required unless Entra authentication is enabled"
+        )
+
     platform = "postgresql"
-    connection_string = f"postgresql://{username}:{password}@{host}:{port}/{database}"
+    login = f"{username}@" if entra else f"{username}:{password}@"
+    connection_string = f"postgresql://{login}{host}:{port}/{database}"
 
     save_connection(
         alias=alias,
@@ -316,6 +329,7 @@ def save_connection_PostgreSQL(
         platform=platform,
         default=default,
         autosave=autosave,
+        entra_auth=entra,
     )
 
 

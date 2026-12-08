@@ -137,6 +137,7 @@ class CredentialManager:
         connection_string: str,
         password: str | None = None,
         default_username: bool = False,
+        entra_auth: bool = False,
     ) -> Credentials:
         """Takes input connection details to build a Credential, and saves this in the
         OS secret storage. If `default_username = True`, Kraken saves this username as
@@ -152,6 +153,8 @@ class CredentialManager:
             password (str, optional): User password. Defaults to None.
             default_username (bool, optional): If True, username is used as the default
                 for this service. Defaults to False.
+            entra_auth (bool, optional): If True, use Microsoft Entra authentication.
+                Defaults to False.
 
         Returns:
             Credentials: Connection details packaged into a Credentials object.
@@ -162,6 +165,7 @@ class CredentialManager:
             password=password,
             platform=platform,
             connection_string=connection_string,
+            entra_auth=entra_auth,
         )
 
         encode(alias=username, service=alias, secret=credentials.json)

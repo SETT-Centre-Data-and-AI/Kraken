@@ -65,6 +65,7 @@ For convenience, a number of database platforms include convenience functions to
  - `kraken.save_connection_MySQL()`
  - `kraken.save_connection_Iris()`
 
+For PostgreSQL, pass `entra=True` to `save_connection_PostgreSQL()` to use Microsoft Entra authentication. Provide the PostgreSQL username and omit the password; Kraken stores the authentication mode rather than a password or access token, and obtains a token for each new database connection using `DefaultAzureCredential`. Configure an Azure identity source supported by `DefaultAzureCredential` (such as an Azure CLI login for local development or a managed identity when hosted), and ensure that identity has been granted access to the PostgreSQL database.
 
 Alternatively, a `pyodbc`/`sqlalchemy` supported connection url string can be specified and saved using:
  - `kraken.save_connection()`

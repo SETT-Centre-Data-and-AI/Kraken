@@ -578,11 +578,28 @@ class SaConnector(
         Returns:
             Engine: SQLAlchemy Engine
         """
+        engine_kwargs = self.kwargs
+        if self.credentials.entra_auth:
+            if self.config.platform != "postgresql":
+                raise ValueError(
+                    "Microsoft Entra authentication is only supported for PostgreSQL"
+                )
+
+            from azure.identity import DefaultAzureCredential
+            from azure_postgresql_auth.sqlalchemy import enable_entra_authentication
+
+            engine_kwargs = dict(self.kwargs)
+            connect_args = dict(engine_kwargs.get("connect_args") or {})
+            connect_args.setdefault("credential", DefaultAzureCredential())
+            engine_kwargs["connect_args"] = connect_args
+
         self.engine = sa.create_engine(
             url=self.connection_string,
             isolation_level=self.isolation_level,
-            **self.kwargs,
+            **engine_kwargs,
         )
+        if self.credentials.entra_auth:
+            enable_entra_authentication(self.engine)
         return self.engine
 
     def is_connected(self) -> bool:

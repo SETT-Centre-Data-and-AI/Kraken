@@ -3,6 +3,7 @@ import json
 from kraken.credentials.integrity import (
     ALIAS,
     CONNECTION_STRING,
+    ENTRA_AUTH,
     PASSWORD,
     PLATFORM,
     USERNAME,
@@ -22,10 +23,12 @@ class Credentials:
         platform: str,
         connection_string: str,
         password: str | None = None,
+        entra_auth: bool = False,
     ):
         self.alias = alias
         self.username = username
         self.password = password
+        self.entra_auth = entra_auth
         self.platform = platform
         self.connection_string = connection_string
 
@@ -34,12 +37,17 @@ class Credentials:
         """Alternative constructor to create a Credentials object from a JSON string."""
         try:
             elements: dict[str, str] = json.loads(json_string)
+            entra_auth = elements.get(ENTRA_AUTH, False)
+            if not isinstance(entra_auth, bool):
+                raise CredentialError("Invalid Entra authentication flag")
+
             return cls(
                 alias=elements.get(ALIAS, ""),
                 username=elements.get(USERNAME, ""),
                 password=elements.get(PASSWORD),
                 platform=elements.get(PLATFORM, ""),
                 connection_string=elements.get(CONNECTION_STRING, ""),
+                entra_auth=entra_auth,
             )
         except json.JSONDecodeError as e:
             raise CredentialError(f"Invalid JSON data: {e}") from e
@@ -67,6 +75,7 @@ class Credentials:
             ALIAS: self.alias,
             USERNAME: self.username,
             PASSWORD: self.password,
+            ENTRA_AUTH: self.entra_auth,
             PLATFORM: self.platform,
             CONNECTION_STRING: self.connection_string,
         }

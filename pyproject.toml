@@ -1,6 +1,6 @@
 [project]
 name = "datakraken"
-version = "1.8.3"
+version = "1.8.4"
 description = "Kraken is a convenience package that orchestrates data extraction by integrating SQL with Python, while managing safe storage and recall of sensitive connection credentials."
 authors = [
   { name = "Cai Davis" },
@@ -24,7 +24,7 @@ dependencies = [
   "plotly>=6.9.0,<7.0",
   "kaleido>=1.1.0,<2.0",
   "scipy>=1.15.0,<2.0",
-  "pyarrow>=23.0.1,<24.0.0",
+  "pyarrow>=23.0.1,<27.0.0",
   "pandasql>=0.7.3,<0.8",
   "pyyaml>=6.0.3",
   "xlrd>=2.0.2",
@@ -37,6 +37,8 @@ dependencies = [
   "duckdb>=1.4.2",
   "duckdb-engine>=0.17.0",
   "keyrings-alt>=5.0.2 ; sys_platform == 'linux'",
+  "azure-identity>=1.27.0",
+  "azure-postgresql-auth[sqlalchemy]>=1.1.0",
 ]
 # Dev/Test Dependencies
 [dependency-groups]

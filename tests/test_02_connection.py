@@ -1,9 +1,12 @@
+from unittest.mock import Mock, patch
+
 import keyring
 import pytest
 from support import integrity  # noqa
 from support.config import config
 
-from kraken.connection.connector import create_connector
+from kraken.connection.connector import SaConnector, create_connector
+from kraken.credentials.credentials import Credentials
 from kraken.credentials.integrity import DEFAULT_USERNAME_TOKEN
 from kraken.exceptions import DatabaseConnectionError
 
@@ -152,6 +155,32 @@ def test_iris_connection() -> None:
 @pytest.mark.skipif(__platform_missing("postgresql"), reason=__reason("postgresql"))
 def test_postgresql_connection() -> None:
     __test_connections(platform="postgresql")
+
+
+def test_postgresql_entra_configures_sqlalchemy_engine() -> None:
+    credentials = Credentials(
+        alias="ENTRA_TEST",
+        username="entra-user",
+        platform="postgresql",
+        connection_string="postgresql://entra-user@postgres.example.test/testdb",
+        entra_auth=True,
+    )
+    engine = Mock()
+
+    with (
+        patch("azure.identity.DefaultAzureCredential") as default_credential,
+        patch(
+            "azure_postgresql_auth.sqlalchemy.enable_entra_authentication"
+        ) as enable_entra_authentication,
+        patch(
+            "kraken.connection.connector.sa.create_engine", return_value=engine
+        ) as create_engine,
+    ):
+        SaConnector(alias=credentials.alias, custom_credentials=credentials)
+
+    connect_args = create_engine.call_args.kwargs["connect_args"]
+    assert connect_args["credential"] is default_credential.return_value
+    enable_entra_authentication.assert_called_once_with(engine)
 
 
 ### Test mariadb Connections ###
