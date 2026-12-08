@@ -76,6 +76,14 @@ class Uploader:
 
     # Connection & Execution Handling
     def __create_engine(self) -> None:
+        if self.parent_connector.credentials.entra_auth:
+            if self.parent_connector.engine is None:
+                raise RuntimeError(
+                    "Cannot upload with Entra authentication without a connector engine"
+                )
+            self.engine = self.parent_connector.engine
+            return
+
         if self.parent_connector.config.fast_executemany_support and self.fast:
             self.engine = create_engine(
                 url=self.parent_connector.connection_string, fast_executemany=True

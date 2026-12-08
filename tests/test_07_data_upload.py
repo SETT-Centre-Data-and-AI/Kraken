@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import Mock, patch, sentinel
 
 import numpy as np
 import pandas as pd
@@ -33,6 +33,41 @@ MAIN_TEST_ALIAS = main_test.alias
 MAIN_TEST_USERNAME = main_test.username
 MAIN_TEST_DATABASE = main_test.database
 MAIN_TEST_SCHEMA = main_test.schema
+
+
+def test_entra_uploader_reuses_connector_engine() -> None:
+    connector = Mock()
+    connector.credentials.entra_auth = True
+    connector.engine = sentinel.engine
+    connector.config.fast_executemany_support = False
+
+    with patch("kraken.uploading.uploader.create_engine") as create_engine:
+        uploader = Uploader(
+            connector=connector,
+            df=DataFrame({"value": [1]}),
+            table="test_table",
+            schema="test_schema",
+            feedback=False,
+        )
+
+    assert uploader.engine is sentinel.engine
+    create_engine.assert_not_called()
+
+
+def test_entra_uploader_requires_connector_engine() -> None:
+    connector = Mock()
+    connector.credentials.entra_auth = True
+    connector.engine = None
+    connector.config.fast_executemany_support = False
+
+    with pytest.raises(RuntimeError, match="without a connector engine"):
+        Uploader(
+            connector=connector,
+            df=DataFrame({"value": [1]}),
+            table="test_table",
+            schema="test_schema",
+            feedback=False,
+        )
 
 
 ### Helpers ###

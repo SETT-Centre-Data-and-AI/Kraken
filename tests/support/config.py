@@ -69,6 +69,7 @@ def _add_temp_credentials(
         connection_string=credentials.connection_string,
         password=credentials.password,
         default_username=default_username,
+        entra_auth=credentials.entra_auth,
     )
     return credentials
 

@@ -1,6 +1,7 @@
 import json
 from contextlib import contextmanager
 from typing import Iterator
+from unittest.mock import patch
 
 import keyring
 import pytest
@@ -12,6 +13,7 @@ from kraken.credentials.integrity import (
     ALIAS,
     CONNECTION_STRING,
     DEFAULT_USERNAME_TOKEN,
+    ENTRA_AUTH,
     PASSWORD,
     PLATFORM,
     USERNAME,
@@ -65,6 +67,7 @@ def test_credentials_json_creation() -> None:
         ALIAS: TEST_ALIAS,
         USERNAME: TEST_USERNAME,
         PASSWORD: TEST_PASSWORD,
+        ENTRA_AUTH: False,
         PLATFORM: TEST_PLATFORM,
         CONNECTION_STRING: TEST_CONNECTION_STRING,
     }, "Credentials json does not match"
@@ -115,6 +118,75 @@ def test_fetch_credentials() -> None:
             "Connection string mismatch"
         )
         assert credentials.password == TEST_PASSWORD, "Password mismatch"
+        assert credentials.entra_auth is False
+
+
+def test_fetch_entra_credentials() -> None:
+    credential_manager = CredentialManager()
+
+    with cleanup():
+        credential_manager.save_credentials(
+            alias=TEST_ALIAS,
+            username=TEST_USERNAME,
+            platform="postgresql",
+            connection_string=TEST_CONNECTION_STRING,
+            password=None,
+            entra_auth=True,
+        )
+
+        credentials = credential_manager.fetch_credentials(TEST_ALIAS, TEST_USERNAME)
+
+        assert credentials.password is None
+        assert credentials.entra_auth is True
+
+
+def test_credentials_from_legacy_json_without_entra_auth() -> None:
+    legacy_credentials = json.dumps(
+        {
+            ALIAS: TEST_ALIAS,
+            USERNAME: TEST_USERNAME,
+            PASSWORD: TEST_PASSWORD,
+            PLATFORM: TEST_PLATFORM,
+            CONNECTION_STRING: TEST_CONNECTION_STRING,
+        }
+    )
+
+    credentials = Credentials.from_json(legacy_credentials)
+
+    assert credentials.entra_auth is False
+
+
+def test_credentials_from_json_rejects_non_boolean_entra_auth() -> None:
+    credentials_json = json.dumps({ENTRA_AUTH: "true"})
+
+    with pytest.raises(CredentialError, match="Invalid Entra authentication flag"):
+        Credentials.from_json(credentials_json)
+
+
+def test_save_postgresql_connection_with_entra() -> None:
+    from kraken.credentials.save_convenience import save_connection_PostgreSQL
+
+    with patch("kraken.credentials.save_convenience.save_connection") as save:
+        save_connection_PostgreSQL(
+            alias=TEST_ALIAS,
+            host="postgres.example.test",
+            database="testdb",
+            username=TEST_USERNAME,
+            entra=True,
+        )
+
+    save.assert_called_once_with(
+        alias=TEST_ALIAS,
+        connection_string=(
+            f"postgresql://{TEST_USERNAME}@postgres.example.test:5432/testdb"
+        ),
+        username=TEST_USERNAME,
+        password=None,
+        platform="postgresql",
+        default=False,
+        autosave=False,
+        entra_auth=True,
+    )
 
 
 ### Test that default credentials can be fetched without a username

@@ -15,6 +15,7 @@ def save_connection(
     platform: str | None = None,
     default: bool = False,
     autosave: bool = False,
+    entra_auth: bool = False,
 ) -> None:
     """
     Save a specific database connection string to credential manager under
@@ -38,6 +39,8 @@ def save_connection(
             alias. Defaults to False.
         autosave (bool, optional): If True, Kraken will save the connection regardless
             of connection failure.
+        entra_auth (bool, optional): If True, use Microsoft Entra authentication.
+            Defaults to False.
     """
     username = username if username else INTEGRATED_TOKEN
     platform = "unknown" if platform is None else platform
@@ -46,6 +49,7 @@ def save_connection(
         alias=alias,
         username=username,
         password=password,
+        entra_auth=entra_auth,
         platform=platform,
         connection_string=connection_string,
     )
@@ -89,6 +93,7 @@ def save_connection(
             connection_string=credentials.connection_string,
             password=credentials.password,
             default_username=default,
+            entra_auth=credentials.entra_auth,
         )
 
         success_message = (
